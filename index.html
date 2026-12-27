@@ -1,0 +1,1258 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Memories — Private Keepsake Folders</title>
+    <meta name="description" content="Private offline-first keepsake folders for photos, videos, and notes stored strictly on your device. Works offline on Android and exports romantic offline galleries to share." />
+    <meta property="og:title" content="Memories — Private Keepsake Folders" />
+    <meta property="og:description" content="Create folders for photos, videos, and notes stored strictly on your device. Works offline on Android and exports self-contained files to share." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#9F2E52" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Memories" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  </head>
+  <body class="bg-[#FAF2F3] text-[#2D1920] antialiased selection:bg-[#F5DCE4] selection:text-[#6E1B37]">
+    <div id="root"></div>
+    <script>
+      (function () {
+        if (window.location.protocol !== 'file:' && !window.__MEMORIES_FORCE_FILE_MODE__) return;
+
+        var css =
+          '*,*::before,*::after{box-sizing:border-box}' +
+          ':root{--bg:#faf2f3;--surface:#fff9fa;--soft:#fdf6f7;--chip:#f6e6ea;--line:#ead3d9;--line2:#d8b8c1;--ink:#2d1920;--ink2:#4a2e38;--muted:#7b5b66;--accent:#9f2e52;--accent-hover:#852343;--accent-soft:#f7dfe6;--accent-border:#dd98ae;--danger:#b4233f;--danger-bg:#fdf2f5}' +
+          'html,body{margin:0;padding:0;min-height:100vh;background:var(--bg);background-image:radial-gradient(ellipse 90% 55% at 12% 0%,rgba(244,211,222,0.55),transparent 65%),radial-gradient(ellipse 80% 50% at 95% 100%,rgba(242,220,206,0.42),transparent 62%);background-attachment:fixed;color:var(--ink);font-family:"Plus Jakarta Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif;-webkit-font-smoothing:antialiased}' +
+          'button,input,textarea,select{font:inherit;color:inherit}' +
+          '.m-app{min-height:100vh;display:flex;flex-direction:column}' +
+          '.m-top{position:sticky;top:0;z-index:20;height:60px;background:rgba(255,249,250,0.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:0 20px;display:flex;align-items:center;justify-content:space-between;gap:16px}' +
+          '.m-brand{border:0;background:transparent;cursor:pointer;font-family:Georgia,"Times New Roman",serif;font-size:22px;font-weight:600;color:var(--accent);padding:4px 0;white-space:nowrap}' +
+          '.m-tabs{display:flex;align-items:center;gap:20px}' +
+          '.m-tab{border:0;background:transparent;cursor:pointer;padding:6px 0;font-size:14px;font-weight:500;color:var(--muted);border-bottom:2px solid transparent;transition:color .15s,border-color .15s}' +
+          '.m-tab:hover{color:var(--ink)}' +
+          '.m-tab.active{color:var(--ink);font-weight:600;border-bottom-color:var(--accent)}' +
+          '.m-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:0 14px;border-radius:11px;border:1px solid var(--line);background:var(--surface);color:var(--ink2);font-size:13.5px;font-weight:500;cursor:pointer;transition:background .15s,border-color .15s;white-space:nowrap}' +
+          '.m-btn:hover{background:var(--soft);border-color:var(--accent-border)}' +
+          '.m-btn.primary{background:var(--accent);border-color:var(--accent);color:#fff9fa}' +
+          '.m-btn.primary:hover{background:var(--accent-hover);border-color:var(--accent-hover)}' +
+          '.m-btn.danger{background:var(--danger);border-color:var(--danger);color:#fff}' +
+          '.m-btn.sm{min-height:32px;padding:0 10px;font-size:12px;border-radius:8px}' +
+          '.m-btn.block{width:100%;justify-content:flex-start}' +
+          '.m-body{flex:1;display:flex;min-height:0}' +
+          '.m-side{width:252px;flex-shrink:0;background:var(--surface);border-right:1px solid var(--line);padding:16px 14px;display:flex;flex-direction:column;gap:14px}' +
+          '.m-side-actions{display:flex;flex-direction:column;gap:8px}' +
+          '.m-side-head{display:flex;align-items:center;justify-content:space-between;padding:4px 6px 0;font-size:12px;font-weight:600;color:var(--muted)}' +
+          '.m-icon-btn{width:28px;height:28px;border:0;background:transparent;border-radius:8px;cursor:pointer;color:var(--muted);display:inline-flex;align-items:center;justify-content:center}' +
+          '.m-icon-btn:hover{background:var(--chip);color:var(--accent)}' +
+          '.m-tree{flex:1;overflow:auto;display:flex;flex-direction:column;gap:2px}' +
+          '.m-tree-row{display:flex;align-items:center;gap:6px;padding:7px 9px;border-radius:10px;border:0;background:transparent;cursor:pointer;text-align:left;width:100%;font-size:13.5px;color:var(--ink2)}' +
+          '.m-tree-row:hover{background:var(--soft)}' +
+          '.m-tree-row.active{background:var(--accent-soft);color:var(--accent);font-weight:600}' +
+          '.m-tree-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
+          '.m-tree-cnt{font-size:11.5px;color:var(--muted)}' +
+          '.m-side-foot{border-top:1px solid var(--line);padding-top:12px;font-size:12px;color:var(--muted);line-height:1.45}' +
+          '.m-main{flex:1;min-width:0;padding:24px 28px 64px}' +
+          '.m-main-inner{max-width:1120px;margin:0 auto}' +
+          '.m-notice{margin-bottom:14px;padding:10px 14px;border-radius:12px;background:var(--accent-soft);border:1px solid var(--accent-border);color:#6b1a35;font-size:12.5px;line-height:1.45}' +
+          '.m-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}' +
+          '.m-crumbs{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin-bottom:4px}' +
+          '.m-crumb{border:0;background:transparent;padding:2px 5px;border-radius:6px;cursor:pointer;color:var(--muted)}' +
+          '.m-crumb:hover{background:var(--chip);color:var(--ink)}' +
+          '.m-title{margin:0;font-family:Georgia,"Times New Roman",serif;font-size:28px;font-weight:600;color:var(--ink);letter-spacing:-0.01em}' +
+          '.m-sub{margin:4px 0 0;font-size:13px;color:var(--muted)}' +
+          '.m-head-btns{display:flex;align-items:center;gap:8px;flex-wrap:wrap}' +
+          '.m-bar{margin-top:18px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}' +
+          '.m-search{height:40px;min-width:220px;flex:1;max-width:340px;padding:0 13px;border-radius:11px;border:1px solid var(--line);background:var(--surface);font-size:13.5px;outline:none}' +
+          '.m-search:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(159,46,82,0.12)}' +
+          '.m-seg{display:inline-flex;background:var(--chip);padding:3px;border-radius:10px;gap:2px}' +
+          '.m-seg button{border:0;background:transparent;padding:6px 11px;border-radius:7px;font-size:12.5px;font-weight:500;color:var(--muted);cursor:pointer}' +
+          '.m-seg button.active{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(45,25,32,0.08)}' +
+          '.m-label{margin:22px 0 10px;font-size:12px;font-weight:600;color:var(--muted)}' +
+          '.m-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}' +
+          '@media(min-width:720px){.m-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}}' +
+          '@media(min-width:1080px){.m-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}}' +
+          '.m-list{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}' +
+          '.m-list-row{display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid var(--line)}' +
+          '.m-list-row:last-child{border-bottom:0}' +
+          '.m-folder-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:13px 14px;display:flex;align-items:center;gap:11px;transition:border-color .15s}' +
+          '.m-folder-card:hover{border-color:var(--accent-border)}' +
+          '.m-folder-open{border:0;background:transparent;padding:0;display:flex;align-items:center;gap:11px;flex:1;min-width:0;cursor:pointer;text-align:left}' +
+          '.m-folder-ico{width:38px;height:38px;border-radius:10px;background:var(--accent-soft);color:var(--accent);display:flex;align-items:center;justify-content:center;flex-shrink:0}' +
+          '.m-card-name{font-size:13.5px;font-weight:600;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
+          '.m-card-meta{font-size:12px;color:var(--muted);margin-top:2px}' +
+          '.m-file-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;transition:border-color .15s}' +
+          '.m-file-card:hover{border-color:var(--accent-border)}' +
+          '.m-thumb{aspect-ratio:4/3;background:var(--chip);position:relative;overflow:hidden;border:0;padding:0;width:100%;cursor:pointer;display:flex;align-items:center;justify-content:center}' +
+          '.m-thumb img{width:100%;height:100%;object-fit:cover;display:block}' +
+          '.m-thumb video{width:100%;height:100%;object-fit:cover;display:block;background:#1e1116}' +
+          '.m-play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(30,17,22,0.28)}' +
+          '.m-play-c{width:40px;height:40px;border-radius:999px;background:rgba(30,17,22,0.78);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px}' +
+          '.m-txt-prev{width:100%;height:100%;padding:12px;background:var(--soft);color:#63444f;font-family:"IBM Plex Mono",ui-monospace,Consolas,monospace;font-size:11px;line-height:1.5;text-align:left;overflow:hidden;white-space:pre-wrap;word-break:break-word}' +
+          '.m-card-foot{padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px}' +
+          '.m-card-info{min-width:0;flex:1;cursor:pointer}' +
+          '.m-empty{margin-top:20px;background:var(--surface);border:1.5px dashed var(--line2);border-radius:18px;padding:44px 22px;text-align:center}' +
+          '.m-empty h2{margin:12px 0 8px;font-family:Georgia,"Times New Roman",serif;font-size:21px;color:var(--ink)}' +
+          '.m-empty p{margin:0 auto 20px;max-width:440px;font-size:14px;line-height:1.55;color:var(--muted)}' +
+          '.m-empty-btns{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}' +
+          '.m-drop{position:fixed;inset:0;z-index:80;background:rgba(159,46,82,0.14);border:3px dashed var(--accent);display:flex;align-items:center;justify-content:center;pointer-events:none}' +
+          '.m-drop-box{background:var(--surface);border:1px solid var(--accent-border);border-radius:16px;padding:22px 28px;font-size:16px;font-weight:600;color:var(--accent);box-shadow:0 16px 40px rgba(45,25,32,0.12)}' +
+          '.m-back{position:fixed;inset:0;z-index:60;background:rgba(30,17,22,0.48);display:flex;align-items:center;justify-content:center;padding:16px}' +
+          '.m-dialog{width:100%;max-width:480px;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 20px 50px rgba(30,17,22,0.22);max-height:90vh;overflow:auto}' +
+          '.m-dialog h3{margin:0 0 6px;font-family:Georgia,"Times New Roman",serif;font-size:21px;color:var(--ink)}' +
+          '.m-dialog p{margin:0 0 14px;font-size:13.5px;color:var(--muted);line-height:1.5}' +
+          '.m-field{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--soft);font-size:14px;margin-bottom:12px;outline:none}' +
+          '.m-field:focus{border-color:var(--accent);background:var(--surface)}' +
+          '.m-dialog-foot{display:flex;justify-content:flex-end;gap:8px;margin-top:8px;flex-wrap:wrap}' +
+          '.m-viewer{position:fixed;inset:0;z-index:70;background:#1e1116;color:#fdf6f7;display:flex;flex-direction:column}' +
+          '.m-viewer-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid rgba(255,255,255,0.12)}' +
+          '.m-viewer-btn{min-height:36px;padding:0 12px;border-radius:9px;border:1px solid rgba(255,255,255,0.2);background:rgba(255,255,255,0.08);color:#fff9fa;cursor:pointer;font-size:13px}' +
+          '.m-viewer-btn:hover{background:rgba(255,255,255,0.18)}' +
+          '.m-stage{flex:1;position:relative;display:flex;align-items:center;justify-content:center;padding:18px;overflow:auto;min-height:0}' +
+          '.m-stage img{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px;cursor:zoom-in;transition:transform .2s}' +
+          '.m-stage img.zoom{transform:scale(1.8);cursor:zoom-out}' +
+          '.m-stage video{max-width:100%;max-height:100%;border-radius:8px;background:#000}' +
+          '.m-note-box{width:100%;max-width:780px;max-height:100%;background:var(--surface);color:var(--ink);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:10px}' +
+          '.m-note-ta{width:100%;min-height:320px;max-height:60vh;padding:14px;border-radius:10px;border:1px solid var(--line);background:var(--soft);font-family:"IBM Plex Mono",ui-monospace,Consolas,monospace;font-size:13px;line-height:1.6;resize:vertical}' +
+          '.m-nav-arr{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:42px;border-radius:999px;border:1px solid rgba(255,255,255,0.25);background:rgba(30,17,22,0.76);color:#fff;font-size:22px;cursor:pointer}' +
+          '.m-nav-arr.prev{left:12px}.m-nav-arr.next{right:12px}' +
+          '.m-toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:90;background:#2d1920;color:#fff9fa;padding:10px 18px;border-radius:999px;font-size:13px;box-shadow:0 8px 24px rgba(30,17,22,0.25)}' +
+          '.m-toast.err{background:#9f2e52}' +
+          '@media(max-width:760px){.m-side{display:none}.m-tabs{display:none}.m-main{padding:16px 14px 40px}}';
+
+        var st = document.createElement('style');
+        st.textContent = css;
+        document.head.appendChild(st);
+
+        var DB_NAME = 'FolioVaultDB';
+        var DB_VER = 1;
+        var dbRef = null;
+        var usingMemory = false;
+        var folders = [];
+        var files = [];
+        var currentFolderId = null;
+        var filterKind = 'all';
+        var searchQuery = '';
+        var viewMode = 'grid';
+        var folderUploadTarget = null;
+        var urls = [];
+        var toastTimer = null;
+        var JUNK = { '.ds_store': 1, 'thumbs.db': 1, 'desktop.ini': 1 };
+
+        function uid(p) {
+          return p + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+        }
+        function fmtBytes(b) {
+          if (!b) return '0 B';
+          var u = ['B', 'KB', 'MB', 'GB'];
+          var i = Math.min(Math.floor(Math.log(b) / Math.log(1024)), u.length - 1);
+          var v = b / Math.pow(1024, i);
+          return (v >= 100 || i === 0 ? Math.round(v) : v.toFixed(1)) + ' ' + u[i];
+        }
+        function detectKind(mime, name) {
+          mime = (mime || '').toLowerCase();
+          name = (name || '').toLowerCase();
+          if (mime.indexOf('image/') === 0 || /\.(jpe?g|png|gif|webp|bmp|svg|avif|heic|heif)$/.test(name)) return 'image';
+          if (mime.indexOf('video/') === 0 || /\.(mp4|webm|mov|m4v|ogv|mkv|avi|3gp)$/.test(name)) return 'video';
+          if (mime.indexOf('text/') === 0 || /\.(txt|md|json|csv|log|xml|yaml|yml|ini|html?|css|js|ts)$/.test(name)) return 'text';
+          return 'other';
+        }
+        function escHtml(s) {
+          return String(s).replace(/[&<>"']/g, function (c) {
+            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+          });
+        }
+        function safeJsonForTag(obj) {
+          return JSON.stringify(obj).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026');
+        }
+        function descendants(fid) {
+          var set = {};
+          set[fid] = true;
+          var changed = true;
+          while (changed) {
+            changed = false;
+            folders.forEach(function (f) {
+              if (f.parentId && set[f.parentId] && !set[f.id]) {
+                set[f.id] = true;
+                changed = true;
+              }
+            });
+          }
+          return set;
+        }
+        function breadcrumbs(fid) {
+          var map = {};
+          folders.forEach(function (f) { map[f.id] = f; });
+          var list = [], cur = fid, seen = {};
+          while (cur && !seen[cur]) {
+            seen[cur] = true;
+            var fo = map[cur];
+            if (!fo) break;
+            list.unshift(fo);
+            cur = fo.parentId;
+          }
+          return list;
+        }
+        function countInside(fid) {
+          var set = descendants(fid);
+          return files.filter(function (x) { return x.folderId && set[x.folderId]; }).length;
+        }
+        function clearUrls() {
+          urls.forEach(function (u) { try { URL.revokeObjectURL(u); } catch (e) {} });
+          urls = [];
+        }
+        function makeUrl(blob) {
+          var u = URL.createObjectURL(blob);
+          urls.push(u);
+          return u;
+        }
+        function toast(msg, isErr) {
+          var ex = document.getElementById('m-toast');
+          if (ex) ex.remove();
+          var el = document.createElement('div');
+          el.id = 'm-toast';
+          el.className = 'm-toast' + (isErr ? ' err' : '');
+          el.textContent = msg;
+          document.body.appendChild(el);
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(function () { if (el.parentNode) el.remove(); }, 3000);
+        }
+        function downloadBlob(blob, name) {
+          var u = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = u;
+          a.download = name;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(function () { URL.revokeObjectURL(u); }, 4000);
+        }
+        function ico(d, sz) {
+          var s = sz || 16;
+          return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>';
+        }
+        var I = {
+          folder: ico('<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>', 18),
+          folderPlus: ico('<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/><line x1="12" y1="11" x2="12" y2="17"/><line x1="9" y1="14" x2="15" y2="14"/>', 16),
+          folderUp: ico('<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/><polyline points="9 14 12 11 15 14"/><line x1="12" y1="11" x2="12" y2="17"/>', 16),
+          note: ico('<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/>', 16),
+          share: ico('<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>', 16),
+          upload: ico('<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>', 16),
+          home: ico('<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>', 15),
+          plus: ico('<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>', 15),
+          edit: ico('<path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>', 14),
+          trash: ico('<polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>', 14)
+        };
+
+        function openDb(cb) {
+          if (typeof indexedDB === 'undefined') {
+            usingMemory = true;
+            cb();
+            return;
+          }
+          var done = false;
+          var timer = setTimeout(function () {
+            if (done) return;
+            done = true;
+            usingMemory = true;
+            cb();
+          }, 2500);
+          try {
+            var req = indexedDB.open(DB_NAME, DB_VER);
+            req.onupgradeneeded = function () {
+              var db = req.result;
+              if (!db.objectStoreNames.contains('folders')) db.createObjectStore('folders', { keyPath: 'id' }).createIndex('parentId', 'parentId', { unique: false });
+              if (!db.objectStoreNames.contains('files')) {
+                var fs = db.createObjectStore('files', { keyPath: 'id' });
+                fs.createIndex('folderId', 'folderId', { unique: false });
+                fs.createIndex('kind', 'kind', { unique: false });
+              }
+            };
+            req.onsuccess = function () {
+              if (done) return;
+              done = true;
+              clearTimeout(timer);
+              dbRef = req.result;
+              var tx = dbRef.transaction(['folders', 'files'], 'readonly');
+              var r1 = tx.objectStore('folders').getAll();
+              var r2 = tx.objectStore('files').getAll();
+              tx.oncomplete = function () {
+                folders = r1.result || [];
+                files = r2.result || [];
+                cb();
+              };
+              tx.onerror = function () { cb(); };
+            };
+            req.onerror = function () {
+              if (done) return;
+              done = true;
+              clearTimeout(timer);
+              usingMemory = true;
+              cb();
+            };
+          } catch (e) {
+            if (done) return;
+            done = true;
+            clearTimeout(timer);
+            usingMemory = true;
+            cb();
+          }
+        }
+        function dbPut(store, rec) {
+          if (!dbRef || usingMemory) return;
+          try {
+            var tx = dbRef.transaction(store, 'readwrite');
+            tx.objectStore(store).put(rec);
+          } catch (e) {}
+        }
+        function dbDel(store, id) {
+          if (!dbRef || usingMemory) return;
+          try {
+            var tx = dbRef.transaction(store, 'readwrite');
+            tx.objectStore(store).delete(id);
+          } catch (e) {}
+        }
+
+        var root = document.getElementById('root');
+        var fileIn = document.createElement('input');
+        fileIn.type = 'file';
+        fileIn.multiple = true;
+        fileIn.accept = 'image/*,video/*,text/*,.md,.txt,.json,.csv';
+        fileIn.style.display = 'none';
+        var dirIn = document.createElement('input');
+        dirIn.type = 'file';
+        dirIn.multiple = true;
+        dirIn.setAttribute('webkitdirectory', '');
+        dirIn.setAttribute('directory', '');
+        dirIn.style.display = 'none';
+        document.body.appendChild(fileIn);
+        document.body.appendChild(dirIn);
+
+        function ensureFolderPath(segments, baseId) {
+          var parent = baseId || null;
+          segments.forEach(function (seg) {
+            var name = (seg || '').trim();
+            if (!name) return;
+            var found = folders.find(function (f) {
+              return (f.parentId || null) === parent && f.name.toLowerCase() === name.toLowerCase();
+            });
+            if (found) {
+              parent = found.id;
+            } else {
+              var now = Date.now();
+              var nf = { id: uid('fld'), name: name, parentId: parent, createdAt: now, updatedAt: now };
+              folders.push(nf);
+              dbPut('folders', nf);
+              parent = nf.id;
+            }
+          });
+          return parent;
+        }
+
+        function saveFileObj(file, folderId, cb) {
+          var kind = detectKind(file.type, file.name);
+          var mime = file.type || (kind === 'text' ? 'text/plain' : 'application/octet-stream');
+          var blob = file.slice(0, file.size, mime);
+          var now = Date.now();
+          var rec = {
+            id: uid('fil'),
+            name: file.name,
+            folderId: folderId || null,
+            kind: kind,
+            mimeType: mime,
+            size: file.size,
+            blob: blob,
+            textPreview: '',
+            createdAt: now,
+            updatedAt: now
+          };
+          if (kind === 'text' && file.text) {
+            file.slice(0, 600).text().then(function (t) {
+              rec.textPreview = t.replace(/\r\n/g, '\n').trim().slice(0, 320);
+              files.push(rec);
+              dbPut('files', rec);
+              cb();
+            }).catch(function () {
+              files.push(rec);
+              dbPut('files', rec);
+              cb();
+            });
+          } else {
+            files.push(rec);
+            dbPut('files', rec);
+            cb();
+          }
+        }
+
+        function addFiles(list, targetFolderId) {
+          var arr = Array.prototype.slice.call(list || []).filter(function (f) {
+            return f && f.name && !JUNK[f.name.toLowerCase()];
+          });
+          if (!arr.length) return;
+          var idx = 0;
+          function next() {
+            if (idx >= arr.length) {
+              render();
+              toast('Added ' + arr.length + (arr.length === 1 ? ' file' : ' files'));
+              return;
+            }
+            saveFileObj(arr[idx++], targetFolderId, next);
+          }
+          next();
+        }
+
+        function addFolderTree(fileList, baseFolderId) {
+          var arr = Array.prototype.slice.call(fileList || []).filter(function (f) {
+            return f && f.name && !JUNK[f.name.toLowerCase()];
+          });
+          if (!arr.length) return;
+          var before = folders.length;
+          var idx = 0;
+          function next() {
+            if (idx >= arr.length) {
+              var created = folders.length - before;
+              render();
+              toast('Uploaded folder (' + created + ' new folders, ' + arr.length + ' files)');
+              return;
+            }
+            var f = arr[idx++];
+            var rel = f.webkitRelativePath || f.name;
+            var parts = rel.split('/').filter(Boolean);
+            parts.pop();
+            var fid = ensureFolderPath(parts, baseFolderId);
+            saveFileObj(f, fid, next);
+          }
+          next();
+        }
+
+        fileIn.onchange = function () {
+          addFiles(fileIn.files, currentFolderId);
+          fileIn.value = '';
+        };
+        dirIn.onchange = function () {
+          addFolderTree(dirIn.files, folderUploadTarget);
+          dirIn.value = '';
+        };
+
+        function readDroppedEntry(entry, prefix, outFiles, outEmpty, done) {
+          if (entry.isFile) {
+            entry.file(function (f) {
+              if (!JUNK[f.name.toLowerCase()]) outFiles.push({ segs: prefix.slice(), file: f });
+              done();
+            }, done);
+          } else if (entry.isDirectory) {
+            var nextPrefix = prefix.concat([entry.name]);
+            var reader = entry.createReader();
+            var all = [];
+            function readBatch() {
+              reader.readEntries(function (batch) {
+                if (!batch || !batch.length) {
+                  if (!all.length) { outEmpty.push(nextPrefix); done(); return; }
+                  var left = all.length;
+                  all.forEach(function (ch) {
+                    readDroppedEntry(ch, nextPrefix, outFiles, outEmpty, function () {
+                      if (--left === 0) done();
+                    });
+                  });
+                } else {
+                  all = all.concat(Array.prototype.slice.call(batch));
+                  readBatch();
+                }
+              }, done);
+            }
+            readBatch();
+          } else {
+            done();
+          }
+        }
+
+        var dragDepth = 0, dropEl = null;
+        window.addEventListener('dragenter', function (e) {
+          if (!e.dataTransfer || Array.prototype.indexOf.call(e.dataTransfer.types || [], 'Files') < 0) return;
+          e.preventDefault();
+          dragDepth++;
+          if (!dropEl) {
+            dropEl = document.createElement('div');
+            dropEl.className = 'm-drop';
+            dropEl.innerHTML = '<div class="m-drop-box">Drop folders, photos, videos, or text files</div>';
+            document.body.appendChild(dropEl);
+          }
+        });
+        window.addEventListener('dragover', function (e) { e.preventDefault(); });
+        window.addEventListener('dragleave', function (e) {
+          e.preventDefault();
+          dragDepth = Math.max(0, dragDepth - 1);
+          if (dragDepth === 0 && dropEl) { dropEl.remove(); dropEl = null; }
+        });
+        window.addEventListener('drop', function (e) {
+          e.preventDefault();
+          dragDepth = 0;
+          if (dropEl) { dropEl.remove(); dropEl = null; }
+          var items = e.dataTransfer && e.dataTransfer.items;
+          var entries = [];
+          if (items) {
+            for (var i = 0; i < items.length; i++) {
+              var en = items[i].webkitGetAsEntry && items[i].webkitGetAsEntry();
+              if (en) entries.push(en);
+            }
+          }
+          if (entries.some(function (en) { return en.isDirectory; })) {
+            var outFiles = [], outEmpty = [], left = entries.length;
+            entries.forEach(function (en) {
+              readDroppedEntry(en, [], outFiles, outEmpty, function () {
+                if (--left === 0) {
+                  outEmpty.forEach(function (segs) { ensureFolderPath(segs, currentFolderId); });
+                  var k = 0;
+                  function step() {
+                    if (k >= outFiles.length) {
+                      render();
+                      toast('Uploaded ' + outFiles.length + ' files with folders');
+                      return;
+                    }
+                    var item = outFiles[k++];
+                    var fid = ensureFolderPath(item.segs, currentFolderId);
+                    saveFileObj(item.file, fid, step);
+                  }
+                  step();
+                }
+              });
+            });
+          } else if (e.dataTransfer && e.dataTransfer.files) {
+            addFiles(e.dataTransfer.files, currentFolderId);
+          }
+        });
+
+        function showModal(title, desc, bodyHtml, buttons) {
+          var back = document.createElement('div');
+          back.className = 'm-back';
+          var dlg = document.createElement('div');
+          dlg.className = 'm-dialog';
+          dlg.innerHTML = '<h3>' + escHtml(title) + '</h3>' + (desc ? '<p>' + escHtml(desc) + '</p>' : '') + bodyHtml;
+          var foot = document.createElement('div');
+          foot.className = 'm-dialog-foot';
+          function close() { back.remove(); }
+          buttons.forEach(function (b) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'm-btn' + (b.cls ? ' ' + b.cls : '');
+            btn.textContent = b.label;
+            btn.onclick = function () { if (b.onClick) b.onClick(dlg, close); else close(); };
+            foot.appendChild(btn);
+          });
+          dlg.appendChild(foot);
+          back.appendChild(dlg);
+          back.onclick = function (e) { if (e.target === back) close(); };
+          document.body.appendChild(back);
+          var first = dlg.querySelector('input,textarea');
+          if (first) first.focus();
+        }
+
+        function promptCreateFolder(parentId) {
+          var isSub = Boolean(parentId);
+          showModal(
+            isSub ? 'Create new subfolder' : 'Create new folder',
+            'Saved strictly on this device.',
+            '<input class="m-field" id="mf-name" placeholder="Folder name" />',
+            [
+              { label: 'Cancel' },
+              {
+                label: 'Create',
+                cls: 'primary',
+                onClick: function (dlg, close) {
+                  var name = dlg.querySelector('#mf-name').value.trim();
+                  if (!name) return;
+                  var now = Date.now();
+                  var nf = { id: uid('fld'), name: name, parentId: parentId || null, createdAt: now, updatedAt: now };
+                  folders.push(nf);
+                  dbPut('folders', nf);
+                  close();
+                  render();
+                  toast('Created folder "' + name + '"');
+                }
+              }
+            ]
+          );
+        }
+
+        function promptRenameFolder(folder) {
+          showModal(
+            'Rename folder',
+            '',
+            '<input class="m-field" id="mf-name" value="' + escHtml(folder.name) + '" />',
+            [
+              { label: 'Cancel' },
+              {
+                label: 'Save',
+                cls: 'primary',
+                onClick: function (dlg, close) {
+                  var name = dlg.querySelector('#mf-name').value.trim();
+                  if (!name) return;
+                  folder.name = name;
+                  folder.updatedAt = Date.now();
+                  dbPut('folders', folder);
+                  close();
+                  render();
+                }
+              }
+            ]
+          );
+        }
+
+        function promptDeleteFolder(folder) {
+          var c = countInside(folder.id);
+          showModal(
+            'Delete "' + folder.name + '"?',
+            'This removes the folder, its subfolders, and ' + c + (c === 1 ? ' file' : ' files') + ' inside it.',
+            '',
+            [
+              { label: 'Cancel' },
+              {
+                label: 'Delete',
+                cls: 'danger',
+                onClick: function (_d, close) {
+                  var delSet = descendants(folder.id);
+                  folders = folders.filter(function (f) {
+                    if (delSet[f.id]) { dbDel('folders', f.id); return false; }
+                    return true;
+                  });
+                  files = files.filter(function (x) {
+                    if (x.folderId && delSet[x.folderId]) { dbDel('files', x.id); return false; }
+                    return true;
+                  });
+                  if (currentFolderId && delSet[currentFolderId]) currentFolderId = folder.parentId || null;
+                  close();
+                  render();
+                }
+              }
+            ]
+          );
+        }
+
+        function promptNewNote() {
+          showModal(
+            'New text file',
+            'Write a note or letter saved inside this folder.',
+            '<input class="m-field" id="mn-name" placeholder="Note name (e.g. letter.txt)" />' +
+              '<textarea class="m-field" id="mn-body" rows="6" placeholder="Write your message..."></textarea>',
+            [
+              { label: 'Cancel' },
+              {
+                label: 'Save note',
+                cls: 'primary',
+                onClick: function (dlg, close) {
+                  var raw = dlg.querySelector('#mn-name').value.trim() || 'note.txt';
+                  var name = /\.[a-z0-9]+$/i.test(raw) ? raw : raw + '.txt';
+                  var body = dlg.querySelector('#mn-body').value;
+                  var blob = new Blob([body], { type: 'text/plain' });
+                  var now = Date.now();
+                  var rec = {
+                    id: uid('fil'),
+                    name: name,
+                    folderId: currentFolderId || null,
+                    kind: 'text',
+                    mimeType: 'text/plain',
+                    size: blob.size,
+                    blob: blob,
+                    textPreview: body.trim().slice(0, 320),
+                    createdAt: now,
+                    updatedAt: now
+                  };
+                  files.push(rec);
+                  dbPut('files', rec);
+                  close();
+                  render();
+                  toast('Saved "' + name + '"');
+                }
+              }
+            ]
+          );
+        }
+
+        function blobToDataUrl(blob, cb) {
+          var fr = new FileReader();
+          fr.onload = function () { cb(fr.result); };
+          fr.onerror = function () { cb(''); };
+          fr.readAsDataURL(blob);
+        }
+
+        function exportOfflineHtml(title) {
+          if (!files.length) { toast('Upload at least one file before exporting.', true); return; }
+          toast('Building offline gallery...');
+          var outFiles = [];
+          var i = 0;
+          function step() {
+            if (i >= files.length) {
+              var payload = {
+                title: title || 'My Memories',
+                folders: folders.map(function (f) { return { id: f.id, name: f.name, parentId: f.parentId || null }; }),
+                files: outFiles
+              };
+              var gal =
+                '<!doctype html><html lang="en"><he' + 'ad><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>' +
+                '<title>' + escHtml(payload.title) + ' — Offline Gallery</title>' +
+                '<sty' + 'le>*{box-sizing:border-box}body{margin:0;background:#faf2f3;color:#2d1920;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}' +
+                'header{background:#fff9fa;border-bottom:1px solid #ead3d9;padding:16px 20px;position:sticky;top:0;z-index:5}' +
+                'h1{margin:0;font-family:Georgia,serif;font-size:21px;color:#9f2e52}main{max-width:1100px;margin:0 auto;padding:20px}' +
+                '.cr{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}.cr button{border:0;background:transparent;color:#7b5b66;cursor:pointer;padding:4px 8px;border-radius:7px}' +
+                '.cr button.on{color:#2d1920;font-weight:600;background:#f7dfe6}' +
+                '.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}' +
+                '.card{background:#fff9fa;border:1px solid #ead3d9;border-radius:12px;overflow:hidden;cursor:pointer;padding:0;text-align:left}' +
+                '.card img,.card video{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:#f6e6ea}' +
+                '.txt{padding:12px;aspect-ratio:4/3;background:#fdf6f7;font-family:monospace;font-size:11px;overflow:hidden;white-space:pre-wrap;color:#63444f}' +
+                '.nm{padding:9px 11px;font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
+                '.fc{padding:14px;display:flex;align-items:center;gap:10px;font-weight:600;color:#9f2e52}' +
+                '.md{position:fixed;inset:0;background:#1e1116;display:none;flex-direction:column;z-index:20;color:#fff9fa}' +
+                '.md.on{display:flex}.mh{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid rgba(255,255,255,.15)}' +
+                '.ms{flex:1;display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}' +
+                '.ms img,.ms video{max-width:100%;max-height:100%;border-radius:8px}' +
+                '.mr{background:#fff9fa;color:#2d1920;padding:22px;border-radius:12px;max-width:780px;width:100%;max-height:100%;overflow:auto;white-space:pre-wrap;font-family:monospace}' +
+                '.xb{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:8px;padding:7px 13px;cursor:pointer}</sty' + 'le></he' + 'ad>' +
+                '<bo' + 'dy><header><h1>' + escHtml(payload.title) + '</h1></header><main><div class="cr" id="cr"></div><div class="g" id="g"></div></main>' +
+                '<div class="md" id="md"><div class="mh"><span id="mt"></span><button class="xb" id="mx">Close</button></div><div class="ms" id="ms"></div></div>' +
+                '<scr' + 'ipt id="vd" type="application/json">' + safeJsonForTag(payload) + '</scr' + 'ipt>' +
+                '<scr' + 'ipt>(function(){var d=JSON.parse(document.getElementById("vd").textContent),cf=null;' +
+                'function r(){var cr=document.getElementById("cr");cr.innerHTML="";var h=document.createElement("button");h.textContent="All files";if(!cf)h.className="on";h.onclick=function(){cf=null;r();};cr.appendChild(h);' +
+                'var m={};d.folders.forEach(function(f){m[f.id]=f;});var tr=[],c=cf;while(c&&m[c]){tr.unshift(m[c]);c=m[c].parentId;}' +
+                'tr.forEach(function(f){var b=document.createElement("button");b.textContent=f.name;if(f.id===cf)b.className="on";b.onclick=function(){cf=f.id;r();};cr.appendChild(b);});' +
+                'var g=document.getElementById("g");g.innerHTML="";' +
+                'd.folders.filter(function(f){return(f.parentId||null)===cf;}).forEach(function(f){var c=document.createElement("button");c.className="card fc";c.textContent="\uD83D\uDC9D "+f.name;c.onclick=function(){cf=f.id;r();};g.appendChild(c);});' +
+                'd.files.filter(function(x){return(x.folderId||null)===cf;}).forEach(function(x){var c=document.createElement("button");c.className="card";' +
+                'if(x.kind==="image"){var im=document.createElement("img");im.src=x.dataUrl;c.appendChild(im);}' +
+                'else if(x.kind==="video"){var v=document.createElement("video");v.src=x.dataUrl;v.muted=true;c.appendChild(v);}' +
+                'else{var t=document.createElement("div");t.className="txt";t.textContent=(x.text||"").slice(0,300);c.appendChild(t);}' +
+                'var nm=document.createElement("div");nm.className="nm";nm.textContent=x.name;c.appendChild(nm);' +
+                'c.onclick=function(){document.getElementById("mt").textContent=x.name;var ms=document.getElementById("ms");ms.innerHTML="";' +
+                'if(x.kind==="image"){var im=document.createElement("img");im.src=x.dataUrl;ms.appendChild(im);}' +
+                'else if(x.kind==="video"){var v=document.createElement("video");v.src=x.dataUrl;v.controls=true;v.autoplay=true;ms.appendChild(v);}' +
+                'else{var p=document.createElement("div");p.className="mr";p.textContent=x.text||"";ms.appendChild(p);}' +
+                'document.getElementById("md").classList.add("on");};g.appendChild(c);});}' +
+                'document.getElementById("mx").onclick=function(){document.getElementById("ms").innerHTML="";document.getElementById("md").classList.remove("on");};r();})();</scr' + 'ipt></bo' + 'dy></html>';
+              downloadBlob(new Blob([gal], { type: 'text/html;charset=utf-8' }), 'memories-gallery.html');
+              toast('Downloaded memories-gallery.html');
+              return;
+            }
+            var f = files[i++];
+            if (f.kind === 'text') {
+              f.blob.text().then(function (txt) {
+                outFiles.push({ id: f.id, name: f.name, folderId: f.folderId || null, kind: f.kind, text: txt });
+                step();
+              }).catch(function () { step(); });
+            } else {
+              blobToDataUrl(f.blob, function (du) {
+                outFiles.push({ id: f.id, name: f.name, folderId: f.folderId || null, kind: f.kind, dataUrl: du });
+                step();
+              });
+            }
+          }
+          step();
+        }
+
+        function openShareModal() {
+          showModal(
+            'Share & export offline',
+            'Export only the photos, videos, and notes you added as one offline HTML gallery file you can send on WhatsApp, Quick Share, or email.',
+            '<input class="m-field" id="ms-title" value="My Memories" />',
+            [
+              { label: 'Close' },
+              {
+                label: 'Export offline HTML',
+                cls: 'primary',
+                onClick: function (dlg, close) {
+                  var t = dlg.querySelector('#ms-title').value.trim() || 'My Memories';
+                  close();
+                  exportOfflineHtml(t);
+                }
+              }
+            ]
+          );
+        }
+
+        function openViewer(list, startIdx) {
+          var idx = startIdx;
+          var zoomed = false;
+          var v = document.createElement('div');
+          v.className = 'm-viewer';
+          function draw() {
+            var f = list[idx];
+            v.innerHTML = '';
+            var top = document.createElement('div');
+            top.className = 'm-viewer-top';
+            top.innerHTML =
+              '<div style="min-width:0;overflow:hidden"><div style="font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + escHtml(f.name) + '</div>' +
+              '<div style="font-size:12px;color:#c9a9b3">' + fmtBytes(f.size) + ' · ' + (idx + 1) + ' of ' + list.length + '</div></div>';
+            var acts = document.createElement('div');
+            acts.style.cssText = 'display:flex;gap:8px;flex-shrink:0';
+            if (f.kind === 'image') {
+              var zb = document.createElement('button');
+              zb.className = 'm-viewer-btn';
+              zb.textContent = zoomed ? 'Reset zoom' : 'Zoom';
+              zb.onclick = function () { zoomed = !zoomed; draw(); };
+              acts.appendChild(zb);
+            }
+            var dl = document.createElement('button');
+            dl.className = 'm-viewer-btn';
+            dl.textContent = 'Download';
+            dl.onclick = function () { downloadBlob(f.blob, f.name); };
+            acts.appendChild(dl);
+            var cb = document.createElement('button');
+            cb.className = 'm-viewer-btn';
+            cb.textContent = 'Close';
+            cb.onclick = function () { v.remove(); };
+            acts.appendChild(cb);
+            top.appendChild(acts);
+            v.appendChild(top);
+
+            var stage = document.createElement('div');
+            stage.className = 'm-stage';
+            if (list.length > 1) {
+              var pv = document.createElement('button');
+              pv.className = 'm-nav-arr prev';
+              pv.innerHTML = '&#8249;';
+              pv.onclick = function () { zoomed = false; idx = (idx - 1 + list.length) % list.length; draw(); };
+              var nx = document.createElement('button');
+              nx.className = 'm-nav-arr next';
+              nx.innerHTML = '&#8250;';
+              nx.onclick = function () { zoomed = false; idx = (idx + 1) % list.length; draw(); };
+              stage.appendChild(pv);
+              stage.appendChild(nx);
+            }
+            if (f.kind === 'image') {
+              var im = document.createElement('img');
+              im.src = makeUrl(f.blob);
+              im.alt = f.name;
+              if (zoomed) im.className = 'zoom';
+              im.onclick = function () { zoomed = !zoomed; im.className = zoomed ? 'zoom' : ''; };
+              stage.appendChild(im);
+            } else if (f.kind === 'video') {
+              var vd = document.createElement('video');
+              vd.src = makeUrl(f.blob);
+              vd.controls = true;
+              vd.autoplay = true;
+              stage.appendChild(vd);
+            } else if (f.kind === 'text') {
+              var nb = document.createElement('div');
+              nb.className = 'm-note-box';
+              var ta = document.createElement('textarea');
+              ta.className = 'm-note-ta';
+              ta.value = 'Loading...';
+              f.blob.text().then(function (t) { ta.value = t; }).catch(function () { ta.value = f.textPreview || ''; });
+              var sb = document.createElement('button');
+              sb.className = 'm-btn primary';
+              sb.textContent = 'Save changes';
+              sb.onclick = function () {
+                var b = new Blob([ta.value], { type: f.mimeType || 'text/plain' });
+                f.blob = b;
+                f.size = b.size;
+                f.textPreview = ta.value.trim().slice(0, 320);
+                f.updatedAt = Date.now();
+                dbPut('files', f);
+                render();
+                toast('Saved note');
+              };
+              nb.appendChild(ta);
+              nb.appendChild(sb);
+              stage.appendChild(nb);
+            } else {
+              stage.innerHTML = '<div style="text-align:center"><p>Preview unavailable for this file type.</p></div>';
+            }
+            v.appendChild(stage);
+          }
+          draw();
+          document.body.appendChild(v);
+        }
+
+        function renderTree(parentId, depth, wrap) {
+          folders
+            .filter(function (f) { return (f.parentId || null) === parentId; })
+            .sort(function (a, b) { return a.name.localeCompare(b.name); })
+            .forEach(function (f) {
+              var row = document.createElement('div');
+              row.style.cssText = 'display:flex;align-items:center;gap:2px;padding-left:' + (depth * 14) + 'px';
+              var btn = document.createElement('button');
+              btn.type = 'button';
+              btn.className = 'm-tree-row' + (currentFolderId === f.id && filterKind === 'all' ? ' active' : '');
+              btn.innerHTML = '<span style="color:var(--accent);display:flex">' + I.folder + '</span><span class="m-tree-name">' + escHtml(f.name) + '</span><span class="m-tree-cnt">' + countInside(f.id) + '</span>';
+              btn.onclick = function () { currentFolderId = f.id; filterKind = 'all'; searchQuery = ''; render(); };
+              var add = document.createElement('button');
+              add.type = 'button';
+              add.className = 'm-icon-btn';
+              add.title = 'Create new subfolder';
+              add.innerHTML = I.plus;
+              add.onclick = function (e) { e.stopPropagation(); promptCreateFolder(f.id); };
+              row.appendChild(btn);
+              row.appendChild(add);
+              wrap.appendChild(row);
+              renderTree(f.id, depth + 1, wrap);
+            });
+        }
+
+        function render() {
+          clearUrls();
+          var q = searchQuery.trim().toLowerCase();
+          var vf = filterKind !== 'all'
+            ? []
+            : q
+              ? folders.filter(function (f) { return f.name.toLowerCase().indexOf(q) >= 0; })
+              : folders.filter(function (f) { return (f.parentId || null) === currentFolderId; });
+          vf.sort(function (a, b) { return a.name.localeCompare(b.name); });
+          var vx = files.filter(function (f) {
+            if (filterKind !== 'all' && f.kind !== filterKind) return false;
+            if (q) return f.name.toLowerCase().indexOf(q) >= 0 || (f.textPreview || '').toLowerCase().indexOf(q) >= 0;
+            if (filterKind !== 'all') return true;
+            return (f.folderId || null) === currentFolderId;
+          });
+          var totalBytes = files.reduce(function (s, x) { return s + (x.size || 0); }, 0);
+          var curFolder = currentFolderId ? folders.find(function (f) { return f.id === currentFolderId; }) : null;
+          var heading =
+            filterKind === 'image' ? 'Photos' :
+            filterKind === 'video' ? 'Videos' :
+            filterKind === 'text' ? 'Notes' :
+            curFolder ? curFolder.name : 'All files';
+
+          var app = document.createElement('div');
+          app.className = 'm-app';
+
+          var top = document.createElement('header');
+          top.className = 'm-top';
+          var brand = document.createElement('button');
+          brand.className = 'm-brand';
+          brand.textContent = 'Memories';
+          brand.onclick = function () { currentFolderId = null; filterKind = 'all'; searchQuery = ''; render(); };
+          var tabs = document.createElement('nav');
+          tabs.className = 'm-tabs';
+          [['all', 'Files'], ['image', 'Photos'], ['video', 'Videos'], ['text', 'Notes']].forEach(function (t) {
+            var b = document.createElement('button');
+            b.className = 'm-tab' + (filterKind === t[0] ? ' active' : '');
+            b.textContent = t[1];
+            b.onclick = function () { filterKind = t[0]; render(); };
+            tabs.appendChild(b);
+          });
+          var sb = document.createElement('button');
+          sb.className = 'm-tab';
+          sb.textContent = 'Share';
+          sb.onclick = openShareModal;
+          tabs.appendChild(sb);
+          var up = document.createElement('button');
+          up.className = 'm-btn primary';
+          up.innerHTML = I.upload + '<span>Upload</span>';
+          up.onclick = function () { fileIn.click(); };
+          top.appendChild(brand);
+          top.appendChild(tabs);
+          top.appendChild(up);
+          app.appendChild(top);
+
+          var body = document.createElement('div');
+          body.className = 'm-body';
+
+          var side = document.createElement('aside');
+          side.className = 'm-side';
+          var sa = document.createElement('div');
+          sa.className = 'm-side-actions';
+          var bDir = document.createElement('button');
+          bDir.className = 'm-btn block';
+          bDir.innerHTML = '<span style="color:var(--accent);display:flex">' + I.folderUp + '</span><span>Upload whole folder</span>';
+          bDir.onclick = function () { folderUploadTarget = currentFolderId; dirIn.click(); };
+          var bNew = document.createElement('button');
+          bNew.className = 'm-btn block';
+          bNew.innerHTML = '<span style="color:var(--accent);display:flex">' + I.folderPlus + '</span><span>' + (curFolder ? 'Create new subfolder' : 'Create new folder') + '</span>';
+          bNew.onclick = function () { promptCreateFolder(currentFolderId); };
+          var bNote = document.createElement('button');
+          bNote.className = 'm-btn block';
+          bNote.innerHTML = '<span style="color:var(--muted);display:flex">' + I.note + '</span><span>New text file</span>';
+          bNote.onclick = promptNewNote;
+          var bShare = document.createElement('button');
+          bShare.className = 'm-btn block';
+          bShare.innerHTML = '<span style="color:var(--muted);display:flex">' + I.share + '</span><span>Share & export offline</span>';
+          bShare.onclick = openShareModal;
+          sa.appendChild(bDir);
+          sa.appendChild(bNew);
+          sa.appendChild(bNote);
+          sa.appendChild(bShare);
+          side.appendChild(sa);
+
+          var sh = document.createElement('div');
+          sh.className = 'm-side-head';
+          sh.innerHTML = '<span>Folders</span>';
+          var rAdd = document.createElement('button');
+          rAdd.className = 'm-icon-btn';
+          rAdd.title = 'Create root folder';
+          rAdd.innerHTML = I.plus;
+          rAdd.onclick = function () { promptCreateFolder(null); };
+          sh.appendChild(rAdd);
+          side.appendChild(sh);
+
+          var tree = document.createElement('div');
+          tree.className = 'm-tree';
+          var homeRow = document.createElement('button');
+          homeRow.className = 'm-tree-row' + (currentFolderId === null && filterKind === 'all' ? ' active' : '');
+          homeRow.innerHTML = '<span style="color:var(--accent);display:flex">' + I.home + '</span><span class="m-tree-name">Home</span><span class="m-tree-cnt">' + files.length + '</span>';
+          homeRow.onclick = function () { currentFolderId = null; filterKind = 'all'; searchQuery = ''; render(); };
+          tree.appendChild(homeRow);
+          renderTree(null, 0, tree);
+          side.appendChild(tree);
+
+          var sfoot = document.createElement('div');
+          sfoot.className = 'm-side-foot';
+          sfoot.textContent = (usingMemory ? 'Session mode · ' : 'Saved on this device · ') + fmtBytes(totalBytes) + ' in vault';
+          side.appendChild(sfoot);
+          body.appendChild(side);
+
+          var main = document.createElement('main');
+          main.className = 'm-main';
+          var inner = document.createElement('div');
+          inner.className = 'm-main-inner';
+
+          if (usingMemory) {
+            var nt = document.createElement('div');
+            nt.className = 'm-notice';
+            nt.textContent = 'This browser limited permanent storage on local files. You can still upload, organize, and export an offline HTML gallery before closing.';
+            inner.appendChild(nt);
+          }
+
+          var head = document.createElement('div');
+          head.className = 'm-head';
+          var hl = document.createElement('div');
+          if (currentFolderId && filterKind === 'all') {
+            var cr = document.createElement('div');
+            cr.className = 'm-crumbs';
+            var rb = document.createElement('button');
+            rb.className = 'm-crumb';
+            rb.textContent = 'Home';
+            rb.onclick = function () { currentFolderId = null; render(); };
+            cr.appendChild(rb);
+            breadcrumbs(currentFolderId).forEach(function (c) {
+              var sep = document.createElement('span');
+              sep.textContent = '/';
+              var cb = document.createElement('button');
+              cb.className = 'm-crumb';
+              cb.textContent = c.name;
+              cb.onclick = function () { currentFolderId = c.id; render(); };
+              cr.appendChild(sep);
+              cr.appendChild(cb);
+            });
+            hl.appendChild(cr);
+          }
+          var h1 = document.createElement('h1');
+          h1.className = 'm-title';
+          h1.textContent = heading;
+          var sub = document.createElement('p');
+          sub.className = 'm-sub';
+          sub.textContent = (vf.length ? vf.length + (vf.length === 1 ? ' folder · ' : ' folders · ') : '') + vx.length + (vx.length === 1 ? ' file' : ' files');
+          hl.appendChild(h1);
+          hl.appendChild(sub);
+
+          var hr = document.createElement('div');
+          hr.className = 'm-head-btns';
+          var hb1 = document.createElement('button');
+          hb1.className = 'm-btn';
+          hb1.innerHTML = '<span style="color:var(--accent);display:flex">' + I.folderUp + '</span><span>Upload folder</span>';
+          hb1.onclick = function () { folderUploadTarget = currentFolderId; dirIn.click(); };
+          var hb2 = document.createElement('button');
+          hb2.className = 'm-btn';
+          hb2.innerHTML = '<span style="color:var(--accent);display:flex">' + I.share + '</span><span>Share offline file</span>';
+          hb2.onclick = openShareModal;
+          hr.appendChild(hb1);
+          hr.appendChild(hb2);
+          head.appendChild(hl);
+          head.appendChild(hr);
+          inner.appendChild(head);
+
+          if (folders.length || files.length) {
+            var bar = document.createElement('div');
+            bar.className = 'm-bar';
+            var sr = document.createElement('input');
+            sr.type = 'search';
+            sr.className = 'm-search';
+            sr.placeholder = 'Search folders, photos, videos, text...';
+            sr.value = searchQuery;
+            sr.oninput = function () { searchQuery = sr.value; render(); };
+            var seg = document.createElement('div');
+            seg.className = 'm-seg';
+            var vg = document.createElement('button');
+            vg.textContent = 'Grid';
+            if (viewMode === 'grid') vg.className = 'active';
+            vg.onclick = function () { viewMode = 'grid'; render(); };
+            var vl = document.createElement('button');
+            vl.textContent = 'List';
+            if (viewMode === 'list') vl.className = 'active';
+            vl.onclick = function () { viewMode = 'list'; render(); };
+            seg.appendChild(vg);
+            seg.appendChild(vl);
+            bar.appendChild(sr);
+            bar.appendChild(seg);
+            inner.appendChild(bar);
+          }
+
+          if (vf.length) {
+            var l1 = document.createElement('div');
+            l1.className = 'm-label';
+            l1.textContent = q ? 'Matching folders' : 'Folders';
+            inner.appendChild(l1);
+            var g1 = document.createElement('div');
+            g1.className = viewMode === 'list' ? 'm-list' : 'm-grid';
+            vf.forEach(function (f) {
+              var card = document.createElement('div');
+              card.className = viewMode === 'list' ? 'm-list-row' : 'm-folder-card';
+              var op = document.createElement('button');
+              op.className = 'm-folder-open';
+              var fc = countInside(f.id);
+              op.innerHTML = '<div class="m-folder-ico">' + I.folder + '</div><div style="min-width:0"><div class="m-card-name">' + escHtml(f.name) + '</div><div class="m-card-meta">' + fc + (fc === 1 ? ' file' : ' files') + '</div></div>';
+              op.onclick = function () { currentFolderId = f.id; searchQuery = ''; render(); };
+              var acts = document.createElement('div');
+              acts.style.cssText = 'display:flex;gap:2px;flex-shrink:0';
+              var rn = document.createElement('button');
+              rn.className = 'm-icon-btn';
+              rn.title = 'Rename';
+              rn.innerHTML = I.edit;
+              rn.onclick = function () { promptRenameFolder(f); };
+              var dl = document.createElement('button');
+              dl.className = 'm-icon-btn';
+              dl.title = 'Delete';
+              dl.innerHTML = I.trash;
+              dl.onclick = function () { promptDeleteFolder(f); };
+              acts.appendChild(rn);
+              acts.appendChild(dl);
+              card.appendChild(op);
+              card.appendChild(acts);
+              g1.appendChild(card);
+            });
+            inner.appendChild(g1);
+          }
+
+          if (vx.length) {
+            var l2 = document.createElement('div');
+            l2.className = 'm-label';
+            l2.textContent = q ? 'Matching files' : 'Files';
+            inner.appendChild(l2);
+            var g2 = document.createElement('div');
+            g2.className = viewMode === 'list' ? 'm-list' : 'm-grid';
+            vx.forEach(function (f, i) {
+              if (viewMode === 'list') {
+                var row = document.createElement('div');
+                row.className = 'm-list-row';
+                var info = document.createElement('div');
+                info.className = 'm-card-info';
+                info.innerHTML = '<div class="m-card-name">' + escHtml(f.name) + '</div><div class="m-card-meta">' + f.kind + ' · ' + fmtBytes(f.size) + '</div>';
+                info.onclick = function () { openViewer(vx, i); };
+                var del = document.createElement('button');
+                del.className = 'm-icon-btn';
+                del.innerHTML = I.trash;
+                del.onclick = function () {
+                  files = files.filter(function (x) { return x.id !== f.id; });
+                  dbDel('files', f.id);
+                  render();
+                };
+                row.appendChild(info);
+                row.appendChild(del);
+                g2.appendChild(row);
+                return;
+              }
+              var card = document.createElement('div');
+              card.className = 'm-file-card';
+              var th = document.createElement('button');
+              th.className = 'm-thumb';
+              if (f.kind === 'image') {
+                var im = document.createElement('img');
+                im.src = makeUrl(f.blob);
+                im.alt = f.name;
+                th.appendChild(im);
+              } else if (f.kind === 'video') {
+                var vd = document.createElement('video');
+                vd.src = makeUrl(f.blob);
+                vd.muted = true;
+                vd.preload = 'metadata';
+                th.appendChild(vd);
+                var pl = document.createElement('div');
+                pl.className = 'm-play';
+                pl.innerHTML = '<div class="m-play-c">&#9658;</div>';
+                th.appendChild(pl);
+              } else if (f.kind === 'text') {
+                var tx = document.createElement('div');
+                tx.className = 'm-txt-prev';
+                tx.textContent = f.textPreview || '(Empty text file)';
+                th.appendChild(tx);
+              } else {
+                th.textContent = 'File';
+              }
+              th.onclick = function () { openViewer(vx, i); };
+              var foot = document.createElement('div');
+              foot.className = 'm-card-foot';
+              var ci = document.createElement('div');
+              ci.className = 'm-card-info';
+              ci.innerHTML = '<div class="m-card-name">' + escHtml(f.name) + '</div><div class="m-card-meta">' + f.kind + ' · ' + fmtBytes(f.size) + '</div>';
+              ci.onclick = function () { openViewer(vx, i); };
+              var db = document.createElement('button');
+              db.className = 'm-icon-btn';
+              db.title = 'Delete';
+              db.innerHTML = I.trash;
+              db.onclick = function () {
+                files = files.filter(function (x) { return x.id !== f.id; });
+                dbDel('files', f.id);
+                render();
+              };
+              foot.appendChild(ci);
+              foot.appendChild(db);
+              card.appendChild(th);
+              card.appendChild(foot);
+              g2.appendChild(card);
+            });
+            inner.appendChild(g2);
+          }
+
+          if (!vf.length && !vx.length) {
+            var em = document.createElement('div');
+            em.className = 'm-empty';
+            em.innerHTML =
+              '<div class="m-folder-ico" style="width:52px;height:52px;margin:0 auto">' + I.folderPlus + '</div>' +
+              '<h2>' + (q ? 'No matching items' : 'Your local vault is empty') + '</h2>' +
+              '<p>Everything you add stays strictly on this device — no cloud uploads. Export one offline gallery file anytime to share only the memories you added.</p>';
+            var ebs = document.createElement('div');
+            ebs.className = 'm-empty-btns';
+            var e1 = document.createElement('button');
+            e1.className = 'm-btn primary';
+            e1.innerHTML = I.upload + '<span>Upload photos, videos or text</span>';
+            e1.onclick = function () { fileIn.click(); };
+            var e2 = document.createElement('button');
+            e2.className = 'm-btn';
+            e2.innerHTML = '<span style="color:var(--accent);display:flex">' + I.folderUp + '</span><span>Upload whole folder</span>';
+            e2.onclick = function () { folderUploadTarget = currentFolderId; dirIn.click(); };
+            var e3 = document.createElement('button');
+            e3.className = 'm-btn';
+            e3.innerHTML = '<span style="color:var(--accent);display:flex">' + I.folderPlus + '</span><span>' + (curFolder ? 'Create new subfolder' : 'Create new folder') + '</span>';
+            e3.onclick = function () { promptCreateFolder(currentFolderId); };
+            var e4 = document.createElement('button');
+            e4.className = 'm-btn';
+            e4.innerHTML = I.note + '<span>New text file</span>';
+            e4.onclick = promptNewNote;
+            ebs.appendChild(e1);
+            ebs.appendChild(e2);
+            ebs.appendChild(e3);
+            ebs.appendChild(e4);
+            em.appendChild(ebs);
+            inner.appendChild(em);
+          }
+
+          main.appendChild(inner);
+          body.appendChild(main);
+          app.appendChild(body);
+          root.innerHTML = '';
+          root.appendChild(app);
+
+          if (q) {
+            var ns = root.querySelector('.m-search');
+            if (ns) { ns.focus(); ns.setSelectionRange(ns.value.length, ns.value.length); }
+          }
+        }
+
+        openDb(render);
+      })();
+    </script>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

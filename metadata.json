@@ -1,0 +1,8 @@
+{
+  "name": "Remix Memories",
+  "description": "Private offline-first local folder manager for photos, videos, and text files with standalone offline sharing for Android and desktop.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
